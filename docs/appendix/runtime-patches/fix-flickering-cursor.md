@@ -2,7 +2,7 @@
 
 This patch draws the software cursor and the scene together. When the mouse moves, the old pointer stays visible until the frame with the new pointer is ready.
 
-In da-rpc, enable `--fix-cursor` at launch. The option is experimental and off by default. Restart without it to restore the original behavior.
+Apply this experimental patch [at launch](#installation-and-removal), before the client creates its drawing surfaces.
 
 ## Why the cursor disappears
 
@@ -237,7 +237,7 @@ The canvas sizes and backbuffer choice take effect during initialization. Leave 
 
 At the title screen, move slowly across detailed artwork, reverse direction quickly and cross all four edges. Stop over animation to exercise scene redraws without mouse input. Compare runs with and without the patch at both scales. Check image changes, hiding and showing the cursor, focus recovery and full-screen transitions. Look separately for a missing pointer, trails, a square of unrelated background pixels and extra pointer delay.
 
-The owner reported that flicker appeared resolved in a Windows 11 ARM guest under Parallels. That test launched the patched client without the RPC DLL. The 246 isolated renderer cases checked call order, clipping, visibility, inactive video, copy failures and redraw requests during presentation. They used simulated surfaces and a substitute presenter. Wine behavior, driver timing and recovery after surface loss still need live testing.
+The 246 isolated renderer cases checked call order, clipping, visibility, inactive video, copy failures and redraw requests during presentation. They used simulated surfaces and a substitute presenter. Wine behavior, driver timing and recovery after surface loss still need live testing.
 
 The patch adds a full scene copy per presentation. Pointer movement can wait for the [next redraw check](../../rendering/lifecycle.md#redraw-and-presentation-cadence). The 10 ms timer interval does not bound that delay. The retry covers the two composition copies only. It cannot establish whether the display driver showed the final frame.
 
