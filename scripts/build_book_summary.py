@@ -190,6 +190,7 @@ def main() -> None:
         "    - [Testing client crash fixes](appendix/runtime-patches/client-crash-tests.md)",
         "    - [Multiple clients](appendix/runtime-patches/multiple-clients.md)",
         "    - [Stuck modifiers](appendix/runtime-patches/stuck-modifiers.md)",
+        "    - [Fix flickering cursor](appendix/runtime-patches/fix-flickering-cursor.md)",
         "    - [Stale pursuit](appendix/runtime-patches/stale-pursuit.md)",
         "    - [Translucent walk refresh](appendix/runtime-patches/translucent-walk-refresh.md)",
         "    - [Bulletin pagination](appendix/runtime-patches/bulletin-pagination.md)",

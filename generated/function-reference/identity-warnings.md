@@ -9,7 +9,7 @@ These exports disagree about identity. Keep both records until a focused Binary 
   - [`net_dispatch_main_menu_events` at `0x004B8B70`](functions/network.md#fn-net_dispatch_main_menu_events-004b8b70): [transport.yaml:54](../../analysis/exports/transport.yaml#L54).
   - [`net_dispatch_main_menu_events` at `0x004B8B80`](functions/network.md#fn-net_dispatch_main_menu_events-004b8b80): [network.yaml:175](../../analysis/exports/network.yaml#L175).
 - One name, multiple addresses: `net_dispatch_server_packet`.
-  - [`net_dispatch_server_packet` at `0x005ED990`](functions/network.md#fn-net_dispatch_server_packet-005ed990): [rendering.yaml:3682](../../analysis/exports/rendering.yaml#L3682), [transport.yaml:294](../../analysis/exports/transport.yaml#L294).
+  - [`net_dispatch_server_packet` at `0x005ED990`](functions/network.md#fn-net_dispatch_server_packet-005ed990): [rendering.yaml:3698](../../analysis/exports/rendering.yaml#L3698), [transport.yaml:294](../../analysis/exports/transport.yaml#L294).
   - [`net_dispatch_server_packet` at `0x005ED9A0`](functions/network.md#fn-net_dispatch_server_packet-005ed9a0): [mercenary.yaml:174](../../analysis/exports/mercenary.yaml#L174).
 - One name, multiple addresses: `ui_dragged_pane_scalar_deleting_dtor`.
   - [`ui_dragged_pane_scalar_deleting_dtor` at `0x00456EB0`](functions/ui.md#fn-ui_dragged_pane_scalar_deleting_dtor-00456eb0): [ui-events.yaml:490](../../analysis/exports/ui-events.yaml#L490).

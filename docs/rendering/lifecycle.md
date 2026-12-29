@@ -9,7 +9,7 @@ The renderer is created during normal application startup and released after the
 Later, `render_video_system_initialize` builds the live renderer:
 
 1. Create and initialize the DirectDraw wrapper.
-2. Create the main 16-bit memory canvas.
+2. Attach the main 16-bit canvas to the available backbuffer or allocate a memory canvas.
 3. Create an output canvas used for conversion or scaling.
 4. Build color conversion and software blend tables.
 5. Remember the window, logical size, output format, and scale.
@@ -64,6 +64,31 @@ The wait flags allow DirectDraw to block until the operation can complete. The c
 The output path applies the selected 1x or 2x presentation scale before the frame reaches the window or display surface.
 
 The DirectDraw wrapper owns the display-mode transition. Entering full-screen mode selects exclusive cooperative access, applies the retained width, height, and bit depth, then restores its surfaces. Leaving full-screen mode restores the desktop display mode and normal cooperative level. Its smaller helpers copy between a surface-backed canvas and the primary surface with `Blt` or `BltFast`.
+
+## Why the cursor can flicker
+
+Move the pointer across a still scene. The client first paints over the old cursor with the pixels it saved underneath. It then reads the background at the new position, draws the cursor over that copy and puts the result on screen. A display that shows the intermediate update can briefly show no cursor.
+
+There are two paths to that intermediate image.
+
+- **Mouse input.** `input_translate_win32_message` handles mouse movement, left and right button presses and releases, and the wheel through a shared path. With a root screen present, it calls `render_screen_restore_cursor_background`, `render_screen_update_cursor_bounds` and `render_screen_capture_and_draw_cursor` in order before dispatching the event. Even when the bounds stay the same, the surrounding calls still run. A cursor mode change also restores and redraws around the new selection.
+- **Scene redraw.** When the root needs presentation and video is active, `render_screen_tree_frame` calls `render_present_frame` first. It then calls `render_screen_capture_and_draw_cursor` against the new scene. The pointer can stay still throughout this sequence.
+
+Both paths use the same critical section at `ScreenPane +0x264`. This lock keeps the two sequences from interleaving. It gives the display no instruction to show their writes together. Mouse updates can run between the [10 ms redraw checks](#redraw-and-presentation-cadence).
+
+### What the cursor copies
+
+The cursor occupies 32 by 32 logical pixels. At 2x the input path halves the coordinates before placement. The client subtracts the selected image's hotspot, the point that aligns with the pointer, and clips the rectangle to the screen. Clipping at the top or left also advances the source offset within the cursor image.
+
+The root keeps separate canvases for the saved background and the composed cursor. Modes 0 and 2 copy from the DirectDraw primary surface with `Blt` and write back with `BltFast`. Mode 1 reads and writes the window device context with `BitBlt`. Its 2x calls double the coordinates and extents. The saved background therefore depends on what the display path returns. A visible square of incorrect terrain under the cursor is a separate symptom from a momentary disappearance.
+
+The [function reference](../appendix/functions.md) and [rendering evidence](../../analysis/exports/rendering.yaml) record the call sites, canvas fields and mode checks. The call order is confirmed in 7.41. Whether Wine or a particular display driver shows an intermediate image still needs a frame capture.
+
+### Testing a single presentation
+
+The optional [Fix flickering cursor](../appendix/runtime-patches/fix-flickering-cursor.md) patch lets the root redraw present the scene and pointer together. Input still updates the pointer bounds and dispatches each event. If three moves arrive before the next redraw, the renderer draws the cursor once at the latest position.
+
+The main canvas keeps the scene free of cursor pixels. Each presentation starts with a full copy of that scene, so the previous pointer disappears even when the two cursor rectangles overlap. The renderer draws the clipped cursor on the copy before scaling. This costs a full scene copy and can delay visible movement until the next redraw.
 
 ## Cleanup
 

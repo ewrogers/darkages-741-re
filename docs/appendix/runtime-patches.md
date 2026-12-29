@@ -7,6 +7,7 @@ Patch pages use short names based on the visible behavior. In-place changes use 
 - [Testing client crash fixes](runtime-patches/client-crash-tests.md)
 - [Multiple clients](runtime-patches/multiple-clients.md)
 - [Stuck modifiers](runtime-patches/stuck-modifiers.md)
+- [Fix flickering cursor](runtime-patches/fix-flickering-cursor.md)
 - [Stale pursuit](runtime-patches/stale-pursuit.md)
 - [Translucent walk refresh](runtime-patches/translucent-walk-refresh.md)
 - [Bulletin pagination](runtime-patches/bulletin-pagination.md)
